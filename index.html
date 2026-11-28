@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AoE4 Fantasy Leaderboard – EGC Masters Winter</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--text:#1f1b16;--muted:#6b645b;--line:#e2dcd2;--accent:#b4531a;--accent-t:#fff;--me:#e9f4e4;--live:#2a8a4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17140f;--card:#221e17;--text:#f2ece2;--muted:#a39a8b;--line:#38322a;--accent:#e08a4a;--accent-t:#1a1208;--me:#1f3322;--live:#5cc57b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17140f;--card:#221e17;--text:#f2ece2;--muted:#a39a8b;--line:#38322a;--accent:#e08a4a;--accent-t:#1a1208;--me:#1f3322;--live:#5cc57b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;line-height:1.4}
+main{max-width:620px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:1.5rem;margin:0 0 2px}
+h2{font-size:1.1rem;margin:26px 0 8px}
+.sub,.foot{color:var(--muted);font-family:system-ui,sans-serif;font-size:.82rem}
+.sub{margin:0 0 16px}.sub a{color:var(--accent)}
+.me{background:var(--accent);color:var(--accent-t);border-radius:14px;padding:16px;display:flex;justify-content:space-around;text-align:center;margin-bottom:14px}
+.me .n{font-size:2.4rem;font-weight:bold;line-height:1}
+.me .l{font-family:system-ui,sans-serif;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;opacity:.9}
+.t{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.t.mine{background:var(--me);border-color:var(--live)}
+summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.rk{width:2.2ch;text-align:right;color:var(--muted);font-family:system-ui,sans-serif;font-size:.9rem}
+.tn{flex:1;min-width:0}
+.tn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn span{font-family:system-ui,sans-serif;font-size:.74rem;color:var(--muted)}
+.tp{font-size:1.4rem;font-weight:bold}
+.pl{padding:0 12px 10px 44px;font-family:system-ui,sans-serif;font-size:.85rem}
+.pl div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:4px 0}
+.badge{font-size:.68rem;color:var(--accent);margin-left:6px}
+table{width:100%;border-collapse:collapse;font-family:system-ui,sans-serif;font-size:.88rem}
+td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+td:last-child,th:last-child,td:nth-child(2),th:nth-child(2){text-align:right}
+.live{color:var(--live);font-weight:600}
+.foot{margin-top:18px}
+.pick{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-family:system-ui,sans-serif;font-size:.85rem}
+.pick input{flex:1;min-width:0;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px}
+.res{max-height:260px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;margin:-6px 0 12px}
+.res button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:.9rem;cursor:pointer}
+.res button span,.res .none{color:var(--muted);font-family:system-ui,sans-serif;font-size:.78rem}
+.res .none{padding:10px 12px}
+.pinbox{margin-bottom:14px}
+.pinbox .ttl{font-family:system-ui,sans-serif;font-size:.8rem;margin:0 0 6px;color:var(--muted)}
+.pinbox .ttl b{color:var(--text);font-size:.95rem}
+.pinbox .pl{padding:8px 4px 0}
+.jump{margin-top:8px;font:inherit;font-family:system-ui,sans-serif;font-size:.8rem;padding:7px 12px;border-radius:8px;border:1px solid var(--live);background:var(--me);color:var(--text);cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>AoE4 Fantasy Leaderboard</h1>
+<p class="sub">EGC Masters Winter 2026 · 1 gewonnene Map = 1 Punkt · <a href="https://liquipedia.net/ageofempires/EGC_Masters/2026/Winter" target="_blank" rel="noopener">Liquipedia</a><br>Ergebnisstand (Playoffs): <b id="upd"></b></p>
+<div class="pick"><label for="q">Mein Team</label><input id="q" type="search" placeholder="Teamname oder Manager suchen …" autocomplete="off"></div>
+<div id="res" class="res" hidden></div>
+<div id="pin"></div>
+<div id="board"></div>
+<h2>Spieler-Punkte</h2>
+<table id="ptab"></table>
+<h2>Gespielte Matches</h2>
+<table id="mtab"></table>
+<div class="foot" id="foot"></div>
+</main>
+<script>
+var UPDATED="28.11.2026, 18:29 Uhr (CET)", MINE="";
+var COST={ML:35,VX:29,WA:29,PP:32,AN:26,BE:22,IO:21,LU:20,NU:19,YZ:18,KI:18,MS:17,SA:16,SD:14,JI:11,VA:9};
+var NAME={ML:"MarineLorD",VX:"VortiX",WA:"Wam01",PP:"1puppypaw",AN:"Anotand",BE:"Bee",IO:"IoueMT",LU:"LucifroN",NU:"Numudan",YZ:"YZY",KI:"kiljardi",MS:"Msn.dk",SA:"SAS",SD:"Scarlet Devil",JI:"JIF Music",VA:"Valdy"};
+// a/b = Spieler, sa/sb = gewonnene Maps
+var MATCHES=[
+ {a:"ML",b:"KI",sa:2,sb:0,r:"UB Viertelfinale"},
+ {a:"WA",b:"VX",sa:0,sb:2,r:"UB Viertelfinale"},
+ {a:"PP",b:"SA",sa:2,sb:1,r:"UB Viertelfinale"},
+ {a:"YZ",b:"SD",sa:1,sb:2,r:"UB Viertelfinale"},
+ {a:"JI",b:"IO",sa:0,sb:2,r:"LB Runde 1"},
+ {a:"NU",b:"MS",sa:1,sb:1,r:"LB Runde 1",live:1},
+ {a:"YZ",b:"IO",sa:0,sb:1,r:"LB Runde 2",live:1}
+];
+// [Teamname, Manager, Spieler, nach Deadline?]
+var TEAMS=[
+ ["Team Anuk1306","Anuk1306","WA AN YZ VA MS"],
+ ["Pedro Pedro Pedro","Pedro Aly BumBum","PP BE YZ MS JI"],
+ ["Team Teamstrukk","Elmstrukk","VX BE LU NU VA"],
+ ["Team hadesvsares","hadesvsares","ML NU LU MS VA"],
+ ["Team Rockit","Rockit","ML LU IO VA SD"],
+ ["fl0wNATOR","fl0w [CS]","VX AN IO SD VA"],
+ ["Team Sloths","Tschak","ML LU YZ SA JI"],
+ ["Baka Bois","Baka","ML AN KI JI VA"],
+ ["My QUHs!","Gullyd3ck3l","PP WA NU JI VA"],
+ ["The Lads","Askallad","ML AN MS JI VA"],
+ ["Axtwerfer","Makitafan","ML BE MS SD JI"],
+ ["Fünf Katzenohren","calediven","PP AN MS SD JI"],
+ ["Favoritenkiller","plathonius","BE LU NU YZ SA"],
+ ["die fantastisch fiesen Fünf","Archivarsm","VX AN YZ MS VA"],
+ ["Flai-High","DerFlai","ML VX SD JI VA"],
+ ["Fantasy Liga Table","bobbytables5404","ML WA SD JI VA"],
+ ["Die dunkle Seite","Reddarksider","PP AN NU SD VA"],
+ ["Pille’s Palace Guards","Pille","PP BE IO SD JI"],
+ ["TeamOnFire","Timon","ML VX SA JI VA"],
+ ["Team masel","masel","ML BE YZ SD JI"],
+ ["Die Müllmänner","Trash","YZ SD WA NU LU"],
+ ["Team Vaano","Vaano","PP BE LU MS VA"],
+ ["Team Bexder","Bexder","AN PP YZ SD VA"],
+ ["Mein lieber Scholli","snapperkraut","ML VX SD JI VA"],
+ ["Team krabby","krabby","VX AN IO SD VA"],
+ ["25PaRu’s Dream Team","25PaRu","PP AN NU SD VA"],
+ ["BlubberLutschs zweite Wahl","J. P. Jaxxter","AN VX YZ SA JI"],
+ ["Hasenpfoten","borgix","BE IO LU NU YZ"],
+ ["Team holidaymug_","holidaymug_","AN NU YZ SA JI"],
+ ["Mods Auslese","JuNgFuSeD","PP IO LU YZ VA"],
+ ["5 Engel für LaSh","LaSh","VX WA NU SD VA"],
+ ["Team Agersp","Agersp","ML KI MS IO VA"],
+ ["ProDozer","Quillok","ML VX SD JI VA"],
+ ["funnyrunny","pacerunner","AN IO YZ SD MS"],
+ ["Fun Mit Lachen","Takitadecoco","VX AN IO SD VA"],
+ ["NoClue","D3vFlash","ML SD MS BE JI"],
+ ["Die Gurkentruppe","anonym","ML YZ MS SA SD"],
+ ["Entenhausen","JockeyDuck3210","WA AN BE SD VA"],
+ ["Orca Legion (YZY Fan Club)","Ezra","PP AN YZ SD VA"],
+ ["Team ChatGPT","LaSh","ML BE YZ SD JI",1],
+ ["ASAeTeam","Manni-of-War","ML VX SA JI VA",1]
+];
+var W={};Object.keys(NAME).forEach(function(k){W[k]=0});
+MATCHES.forEach(function(m){W[m.a]+=m.sa;W[m.b]+=m.sb});
+var rows=TEAMS.map(function(t){
+ var ps=t[2].split(" ");
+ return {n:t[0],o:t[1],ps:ps,late:t[3],pts:ps.reduce(function(a,p){return a+W[p]},0),cost:ps.reduce(function(a,p){return a+COST[p]},0)};
+});
+rows.sort(function(a,b){return b.pts-a.pts||a.n.localeCompare(b.n)});
+rows.forEach(function(r,i){r.rank=(i&&rows[i-1].pts===r.pts)?rows[i-1].rank:i+1});
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+var board=document.getElementById("board"),pin=document.getElementById("pin"),q=document.getElementById("q"),res=document.getElementById("res"),KEY="aoe4-fantasy-mine";
+try{MINE=localStorage.getItem(KEY)||""}catch(e){}
+if(!rows.some(function(r){return r.n===MINE}))MINE="";
+function plist(r){
+ var pl=el("div","pl");
+ r.ps.slice().sort(function(a,b){return W[b]-W[a]}).forEach(function(p){
+  var x=el("div");x.appendChild(el("span","",NAME[p]));x.appendChild(el("b","",W[p]));pl.appendChild(x)});
+ return pl}
+function render(){
+ board.textContent="";pin.textContent="";
+ var mine=null;
+ rows.forEach(function(r){
+  var isMine=r.n===MINE;if(isMine)mine=r;
+  var d=el("details","t"+(isMine?" mine":""));if(isMine)d.id="mine";
+  var s=el("summary");
+  s.appendChild(el("div","rk",r.rank));
+  var tn=el("div","tn");tn.appendChild(el("b","",r.n));
+  tn.appendChild(el("span","",r.o+" · "+r.cost+" Coins"+(r.late?" · nach Deadline":"")));
+  s.appendChild(tn);s.appendChild(el("div","tp",r.pts));d.appendChild(s);
+  d.appendChild(plist(r));board.appendChild(d)});
+ if(mine){
+  var box=el("div","pinbox");
+  var me=el("div","me");
+  [[mine.rank+".","von "+rows.length+" Teams"],[mine.pts,"Punkte"]].forEach(function(v){
+   var c=el("div");c.appendChild(el("div","n",v[0]));c.appendChild(el("div","l",v[1]));me.appendChild(c)});
+  box.appendChild(me);
+  var t=el("div","ttl");t.appendChild(document.createTextNode("Dein Team: "));t.appendChild(el("b","",mine.n));box.appendChild(t);
+  box.appendChild(plist(mine));
+  var j=el("button","jump","Zu meinem Team in der Liste springen");
+  j.onclick=function(){var d=document.getElementById("mine");d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"})};
+  box.appendChild(j);pin.appendChild(box);
+ }
+}
+function choose(n){MINE=n;try{localStorage.setItem(KEY,MINE)}catch(e){}q.value=n;res.hidden=true;render()}
+function showRes(){
+ var t=q.value.trim().toLowerCase();res.textContent="";
+ var hits=rows.filter(function(r){return !t||r.n.toLowerCase().indexOf(t)>-1||r.o.toLowerCase().indexOf(t)>-1}).sort(function(a,b){return a.n.localeCompare(b.n)});
+ if(!hits.length)res.appendChild(el("div","none","Kein Team gefunden"));
+ hits.forEach(function(r){var b=el("button","",r.n);b.type="button";b.appendChild(el("span","",r.o));b.onclick=function(){choose(r.n)};res.appendChild(b)});
+ res.hidden=false}
+q.value=MINE;
+q.oninput=function(){if(q.value===""&&MINE){MINE="";try{localStorage.removeItem(KEY)}catch(e){}render()}showRes()};
+q.onfocus=function(){q.select();showRes()};
+document.addEventListener("click",function(e){if(e.target!==q&&!res.contains(e.target))res.hidden=true});
+render();
+var pt=document.getElementById("ptab");
+pt.innerHTML="<tr><th>Spieler</th><th>Maps</th></tr>";
+Object.keys(NAME).sort(function(a,b){return W[b]-W[a]||NAME[a].localeCompare(NAME[b])}).forEach(function(k){
+ var tr=el("tr");tr.appendChild(el("td","",NAME[k]+" ("+COST[k]+")"));tr.appendChild(el("td","",W[k]));pt.appendChild(tr)});
+var mt=document.getElementById("mtab");
+MATCHES.forEach(function(m){
+ var tr=el("tr");tr.appendChild(el("td","",NAME[m.a]+" vs "+NAME[m.b]));
+ var s=el("td","",m.sa+":"+m.sb+" ");if(m.live)s.appendChild(el("span","live","läuft"));
+ tr.appendChild(el("td","",m.r));tr.appendChild(s);mt.appendChild(tr)});
+document.getElementById("upd").textContent=UPDATED;document.getElementById("foot").textContent="Teams aus dem Discord übernommen, Ergebnisse nur aus dem Playoff-Bracket, die Gruppenphase ist noch nicht eingerechnet. Spielerpreise aus den Team-Posts abgeleitet.";
+</script>
+</body>
+</html>
