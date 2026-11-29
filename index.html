@@ -63,25 +63,11 @@ td:last-child,th:last-child,td:nth-child(2),th:nth-child(2){text-align:right}
 <table id="mtab"></table>
 <div class="foot" id="foot"></div>
 </main>
+<script src="results.js"></script>
 <script>
-var UPDATED="29.11.2026, 14:29 Uhr (CET)", MINE="";
+var MINE="";
 var COST={ML:35,VX:29,WA:29,PP:32,AN:26,BE:22,IO:21,LU:20,NU:19,YZ:18,KI:18,MS:17,SA:16,SD:14,JI:11,VA:9};
 var NAME={ML:"MarineLorD",VX:"VortiX",WA:"Wam01",PP:"1puppypaw",AN:"Anotand",BE:"Bee",IO:"IoueMT",LU:"LucifroN",NU:"Numudan",YZ:"YZY",KI:"kiljardi",MS:"Msn.dk",SA:"SAS",SD:"Scarlet Devil",JI:"JIF Music",VA:"Valdy"};
-// a/b = Spieler, sa/sb = gewonnene Maps
-var MATCHES=[
- {a:"ML",b:"KI",sa:2,sb:0,r:"UB Viertelfinale"},
- {a:"WA",b:"VX",sa:0,sb:2,r:"UB Viertelfinale"},
- {a:"PP",b:"SA",sa:2,sb:1,r:"UB Viertelfinale"},
- {a:"YZ",b:"SD",sa:1,sb:2,r:"UB Viertelfinale"},
- {a:"JI",b:"IO",sa:0,sb:2,r:"LB Runde 1"},
- {a:"NU",b:"MS",sa:2,sb:1,r:"LB Runde 1"},
- {a:"VA",b:"BE",sa:0,sb:2,r:"LB Runde 1"},
- {a:"AN",b:"LU",sa:2,sb:1,r:"LB Runde 1"},
- {a:"YZ",b:"IO",sa:0,sb:2,r:"LB Runde 2"},
- {a:"SA",b:"NU",sa:0,sb:2,r:"LB Runde 2"},
- {a:"WA",b:"BE",sa:2,sb:0,r:"LB Runde 2"},
- {a:"KI",b:"AN",sa:1,sb:2,r:"LB Runde 2"}
-];
 // [Teamname, Manager, Spieler, nach Deadline?]
 var TEAMS=[
  ["Team Anuk1306","Anuk1306","WA AN YZ VA MS"],
@@ -120,6 +106,7 @@ var TEAMS=[
  ["funnyrunny","pacerunner","AN IO YZ SD MS"],
  ["Fun Mit Lachen","Takitadecoco","VX AN IO SD VA"],
  ["NoClue","D3vFlash","ML SD MS BE JI"],
+ ["theLords","csthelord","ML IO SA SD VA"],
  ["Die Gurkentruppe","Gurkenschurke","ML YZ MS SA SD"],
  ["Entenhausen","JockeyDuck3210","WA AN BE SD VA"],
  ["Orca Legion (YZY Fan Club)","Ezra","PP AN YZ SD VA"],
@@ -127,7 +114,8 @@ var TEAMS=[
  ["ASAeTeam","Manni-of-War","ML VX SA JI VA",1]
 ];
 var W={};Object.keys(NAME).forEach(function(k){W[k]=0});
-MATCHES.forEach(function(m){W[m.a]+=m.sa;W[m.b]+=m.sb});
+var BAD=[];
+MATCHES.forEach(function(m){if(!(m.a in W)||!(m.b in W)){BAD.push(m.a+"/"+m.b);return}W[m.a]+=m.sa;W[m.b]+=m.sb});
 var rows=TEAMS.map(function(t){
  var ps=t[2].split(" ");
  return {n:t[0],o:t[1],ps:ps,late:t[3],pts:ps.reduce(function(a,p){return a+W[p]},0),cost:ps.reduce(function(a,p){return a+COST[p]},0)};
@@ -189,7 +177,8 @@ MATCHES.forEach(function(m){
  var tr=el("tr");tr.appendChild(el("td","",NAME[m.a]+" vs "+NAME[m.b]));
  var s=el("td","",m.sa+":"+m.sb+" ");if(m.live)s.appendChild(el("span","live","läuft"));
  tr.appendChild(el("td","",m.r));tr.appendChild(s);mt.appendChild(tr)});
-document.getElementById("upd").textContent=UPDATED;document.getElementById("foot").textContent="Teams aus dem Discord übernommen, Ergebnisse nur aus dem Playoff-Bracket, die Gruppenphase ist noch nicht eingerechnet. Spielerpreise aus den Team-Posts abgeleitet.";
+document.getElementById("upd").textContent=UPDATED;document.getElementById("foot").textContent="Teams aus dem Discord übernommen, Punkte aus dem Playoff-Bracket. Spielerpreise aus den Team-Posts abgeleitet.";
+if(BAD.length)document.getElementById("foot").textContent+=" · Fehler in results.js (unbekanntes Kürzel): "+BAD.join(", ");
 </script>
 </body>
 </html>
