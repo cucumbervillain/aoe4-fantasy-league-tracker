@@ -63,8 +63,38 @@ td:last-child,th:last-child,td:nth-child(2),th:nth-child(2){text-align:right}
 <table id="mtab"></table>
 <div class="foot" id="foot"></div>
 </main>
-<script src="results.js"></script>
 <script>
+// Ergebnisse für den AoE4 Fantasy Tracker.
+// So trägst du ein neues Match ein: eine neue Zeile (mit Komma am Ende) direkt vor der Zeile mit ]; einfügen.
+//   a, b   = Spieler (Kürzel), sa, sb = gewonnene Maps von a bzw. b, r = Runde
+//   live:1 = optional, Match läuft noch (zeigt "läuft")
+// Kürzel: ML MarineLorD, VX VortiX, WA Wam01, PP 1puppypaw, AN Anotand, BE Bee, IO IoueMT, LU LucifroN,
+//         NU Numudan, YZ YZY, KI kiljardi, MS Msn.dk, SA SAS, SD Scarlet Devil, JI JIF Music, VA Valdy
+// Wird ein laufendes Match beendet, die Zeile ändern: Maps aktualisieren und live:1 entfernen.
+// Danach oben den Zeitstempel anpassen.
+var UPDATED="29.11.2026, 16:41 Uhr (CET)";
+var MATCHES=[
+ {a:"ML",b:"KI",sa:2,sb:0,r:"UB Viertelfinale"},
+ {a:"WA",b:"VX",sa:0,sb:2,r:"UB Viertelfinale"},
+ {a:"PP",b:"SA",sa:2,sb:1,r:"UB Viertelfinale"},
+ {a:"YZ",b:"SD",sa:1,sb:2,r:"UB Viertelfinale"},
+ {a:"JI",b:"IO",sa:0,sb:2,r:"LB Runde 1"},
+ {a:"NU",b:"MS",sa:2,sb:1,r:"LB Runde 1"},
+ {a:"VA",b:"BE",sa:0,sb:2,r:"LB Runde 1"},
+ {a:"AN",b:"LU",sa:2,sb:1,r:"LB Runde 1"},
+ {a:"YZ",b:"IO",sa:0,sb:2,r:"LB Runde 2"},
+ {a:"SA",b:"NU",sa:0,sb:2,r:"LB Runde 2"},
+ {a:"WA",b:"BE",sa:2,sb:0,r:"LB Runde 2"},
+ {a:"KI",b:"AN",sa:1,sb:2,r:"LB Runde 2"},
+ {a:"IO",b:"NU",sa:0,sb:2,r:"LB Runde 3"},
+];
+
+</script>
+<script>
+if(typeof MATCHES==="undefined"){window.addEventListener("DOMContentLoaded",function(){var f=document.getElementById("foot");f.textContent="Fehler: results.js wurde nicht gefunden. Sie muss im selben Ordner wie index.html im Repository liegen.";f.style.color="#c0392b"})}
+</script>
+<script>
+if(typeof MATCHES==="undefined"){throw new Error("results.js fehlt")}
 var MINE="";
 var COST={ML:35,VX:29,WA:29,PP:32,AN:26,BE:22,IO:21,LU:20,NU:19,YZ:18,KI:18,MS:17,SA:16,SD:14,JI:11,VA:9};
 var NAME={ML:"MarineLorD",VX:"VortiX",WA:"Wam01",PP:"1puppypaw",AN:"Anotand",BE:"Bee",IO:"IoueMT",LU:"LucifroN",NU:"Numudan",YZ:"YZY",KI:"kiljardi",MS:"Msn.dk",SA:"SAS",SD:"Scarlet Devil",JI:"JIF Music",VA:"Valdy"};
